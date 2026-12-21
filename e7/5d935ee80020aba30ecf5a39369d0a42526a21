@@ -1,0 +1,34 @@
+README.md
+  s_1cae13d6ddc4e7::t_d9f1b8d64f43f7 1-89
+requirements.txt
+  s_1cae13d6ddc4e7::t_2ff28bf8534640 1
+.gitignore
+  s_1cae13d6ddc4e7::t_2ff28bf8534640 1-4
+tests/test_generate_webp.py
+  s_1cae13d6ddc4e7::t_5da5cdcaa68b21 8,170-208
+  s_1cae13d6ddc4e7::t_2ff28bf8534640 1-7,9-169,209-212
+bootstrap.py
+  s_1cae13d6ddc4e7::t_ee8801881f1393 1-50
+.github/workflows/test.yml
+  s_1cae13d6ddc4e7::t_ee8801881f1393 1-57
+action.yml
+  s_1cae13d6ddc4e7::t_ee8801881f1393 1-66
+scripts/generate_webp.py
+  s_1cae13d6ddc4e7::t_2ff28bf8534640 1-159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e75d935ee80020aba30ecf5a39369d0a42526a21",
+  "prompts": {},
+  "sessions": {
+    "s_1cae13d6ddc4e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2356e-9ca5-7732-9d4e-c339be8d2c8a",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "muhai <muhai.li@tuya.com>"
+    }
+  }
+}
