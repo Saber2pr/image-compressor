@@ -1,0 +1,66 @@
+name: Compressed WebP Images
+description: Generate compressed WebP copies while preserving originals, transparency and animation
+author: Saber2pr
+branding:
+  icon: image
+  color: green
+
+inputs:
+  path:
+    description: Git-tracked image directory relative to the workspace, including subdirectories
+    default: '.'
+  quality:
+    description: WebP quality from 1 to 100
+    default: '82'
+  max-dimension:
+    description: Maximum width or height; 0 keeps original dimensions and small images are never enlarged
+    default: '2048'
+  method:
+    description: Encoding effort from 0 to 6; higher values trade time for smaller files
+    default: '6'
+  manifest:
+    description: Generated cache manifest, relative to path; commit this with generated images
+    default: .image-compressor-manifest.json
+  stage:
+    description: Stage generated files and their manifest in Git without committing or pushing
+    default: 'false'
+
+outputs:
+  images:
+    description: Total number of source images
+    value: ${{ steps.compress.outputs.images }}
+  converted:
+    description: Number of images encoded in this run
+    value: ${{ steps.compress.outputs.converted }}
+  source-bytes:
+    description: Total source image bytes
+    value: ${{ steps.compress.outputs.source-bytes }}
+  output-bytes:
+    description: Total generated WebP bytes
+    value: ${{ steps.compress.outputs.output-bytes }}
+  saved-percent:
+    description: Total size reduction percentage; may be negative for tiny inputs
+    value: ${{ steps.compress.outputs.saved-percent }}
+  changed:
+    description: Whether any managed output or manifest changed
+    value: ${{ steps.compress.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+        cache: pip
+        cache-dependency-path: ${{ github.action_path }}/requirements.txt
+    - id: compress
+      shell: bash
+      env:
+        COMPRESSOR_ACTION_PATH: ${{ github.action_path }}
+        COMPRESSOR_PATH: ${{ inputs.path }}
+        COMPRESSOR_QUALITY: ${{ inputs.quality }}
+        COMPRESSOR_MAX_DIMENSION: ${{ inputs.max-dimension }}
+        COMPRESSOR_METHOD: ${{ inputs.method }}
+        COMPRESSOR_MANIFEST: ${{ inputs.manifest }}
+        COMPRESSOR_STAGE: ${{ inputs.stage }}
+      run: python "$COMPRESSOR_ACTION_PATH/bootstrap.py"

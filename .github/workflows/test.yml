@@ -1,0 +1,57 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Prepare a consumer repository fixture
+        run: |
+          mkdir .test-fixture
+          git -C .test-fixture init -q
+          python -c 'from PIL import Image; Image.new("RGBA", (60, 40), (10, 20, 30, 0)).save(".test-fixture/image.png")'
+          git -C .test-fixture add image.png
+          git -C .test-fixture -c user.name=Test -c user.email=test@example.com commit -qm fixture
+      - name: Run this Action exactly as a consumer
+        id: images
+        uses: ./
+        with:
+          path: .test-fixture
+          quality: '80'
+          max-dimension: '32'
+          stage: 'true'
+      - name: Verify Action outputs and generated images
+        env:
+          IMAGES: ${{ steps.images.outputs.images }}
+          CONVERTED: ${{ steps.images.outputs.converted }}
+          CHANGED: ${{ steps.images.outputs.changed }}
+        run: |
+          python - <<'PY'
+          import os, subprocess
+          from PIL import Image
+          assert os.environ['IMAGES'] == '1'
+          assert os.environ['CONVERTED'] == '1'
+          assert os.environ['CHANGED'] == 'true'
+          with Image.open('.test-fixture/image.png.webp') as image:
+              assert image.size == (32, 21)
+              assert image.getpixel((0, 0))[3] == 0
+          staged = subprocess.check_output(['git', '-C', '.test-fixture', 'diff', '--cached', '--name-only']).decode().splitlines()
+          assert set(staged) == {'.image-compressor-manifest.json', 'image.png.webp'}
+          PY
